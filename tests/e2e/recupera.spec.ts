@@ -172,7 +172,7 @@ test('/thankyou muestra confirmación, embed HubSpot y botón WhatsApp', async (
 
   const embedContainer = page.locator('.meetings-iframe-container')
   await expect(embedContainer).toBeAttached()
-  expect(await embedContainer.getAttribute('data-src')).toContain('meetings.hubspot.com/francisco502')
+  expect(await embedContainer.getAttribute('data-src')).toContain('meetings.hubspot.com/loreto-velasco')
 
   await expect(page.getByRole('link', { name: /abrir calendario/i })).toBeVisible()
   await expect(page.getByText(/sin compromiso/i)).toHaveCount(0)
