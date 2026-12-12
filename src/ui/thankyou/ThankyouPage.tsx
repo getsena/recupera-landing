@@ -92,7 +92,7 @@ export const ThankyouPage = () => {
               {/* HubSpot inline calendar embed */}
               <div
                 className="meetings-iframe-container w-full min-h-[500px]"
-                data-src="https://meetings.hubspot.com/francisco502?embed=true"
+                data-src="https://meetings.hubspot.com/loreto-velasco?embed=true"
               />
               <Script
                 src="https://static.hsappstatic.net/MeetingsEmbed/ex/MeetingsEmbedCode.js"
@@ -102,7 +102,7 @@ export const ThankyouPage = () => {
               {/* Fallback link para mobile si el embed no carga */}
               <div className="flex justify-center mt-4">
                 <Link
-                  href="https://meetings.hubspot.com/francisco502"
+                  href="https://meetings.hubspot.com/loreto-velasco"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-brand-primary text-sm font-semibold hover:underline"

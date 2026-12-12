@@ -16,7 +16,7 @@ export const VideoModal: React.FC<VideoModalProps> = ({ videoSrc, title, descrip
   const [isLoading, setIsLoading] = useState(true)
 
   const onRedirectHubspot = () => {
-    window.open('https://meetings.hubspot.com/francisco502', '_blank')
+    window.open('https://meetings.hubspot.com/loreto-velasco', '_blank')
   }
 
   return (
