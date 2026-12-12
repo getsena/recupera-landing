@@ -39,7 +39,7 @@ const NEW_PROPS: Record<string, string> = {
   email: 'ana@acme.cl',
   firstname: 'Ana',
   phone: '+56911111111',
-  hubspot_owner_id: '89091747',
+  hubspot_owner_id: '89319447',
   etapa_del_lead: 'Interesado',
   fuente_del_lead: 'Orgánico',
   origen: 'Orgánico',

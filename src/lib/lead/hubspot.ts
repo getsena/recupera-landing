@@ -2,7 +2,13 @@
 // Regla de fallo: un campo de clasificación nunca debe costar el lead.
 
 export const HS_API = 'https://api.hubapi.com'
+export const OWNER_FRANCISCO = '89319447'
 export const OWNER_LORETO = '89091747'
+
+// Los leads que llegan por Ads los gestiona Loreto; el resto sigue con Francisco.
+export function ownerFor(fuente: string): string {
+  return fuente === 'Ads' ? OWNER_LORETO : OWNER_FRANCISCO
+}
 
 // ILS ID (v3) de la lista "Leads Recupera" en HubSpot, distinto del ID v1 de la UI.
 export const RECUPERA_LIST_ID = '363'
@@ -216,7 +222,8 @@ export async function createDeal(
   token: string,
   contactId: string,
   deal: { dealname: string; description: string },
-  dedupe = false
+  dedupe = false,
+  ownerId = OWNER_FRANCISCO
 ): Promise<boolean> {
   // Devuelve true si creó un negocio nuevo y false si ya había uno abierto (reenvío del formulario).
   if (dedupe && (await hasOpenDeal(token, contactId, deal.dealname))) return false
@@ -229,7 +236,7 @@ export async function createDeal(
         dealname: deal.dealname,
         dealstage: 'appointmentscheduled',
         pipeline: 'default',
-        hubspot_owner_id: OWNER_LORETO,
+        hubspot_owner_id: ownerId,
         closedate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
         description: deal.description,
       },
