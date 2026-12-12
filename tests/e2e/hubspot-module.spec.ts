@@ -168,7 +168,7 @@ test.describe('robustez del guardado de contactos', () => {
     lastname: 'Pérez',
     phone: '+56911112222',
     company: 'Acme',
-    hubspot_owner_id: '89319447',
+    hubspot_owner_id: '89091747',
     origen: 'Google',
     origen_detalle: 'google_search_plataforma',
     fuente_del_lead: 'Ads',

@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { casoExtras, casoResumen } from '@/lib/lead/caso'
 import { classifyLead } from '@/lib/lead/classify'
 import {
-  OWNER_FRANCISCO,
+  OWNER_LORETO,
   RECUPERA_LIST_ID,
   addToList,
   createDeal,
@@ -105,7 +105,7 @@ function buildContactProperties(body: LeadPayload): Record<string, string> {
     email: body.email,
     phone: body.telefono,
     company: body.empresa,
-    hubspot_owner_id: OWNER_FRANCISCO,
+    hubspot_owner_id: OWNER_LORETO,
     interes_del_producto: INTERES_DEL_PRODUCTO,
     tipo_de_origen: 'Form landing',
     etapa_del_lead: 'Interesado',
