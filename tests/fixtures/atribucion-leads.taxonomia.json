@@ -1,9 +1,10 @@
 {
-  "version": "1.1.0",
-  "actualizado": "2026-10-02",
+  "version": "1.2.0",
+  "actualizado": "2026-12-01",
   "dueno": "por confirmar (producto/marketing); aprobación de ventas para cambios que afecten a Francisco",
   "descripcion": "Fuente de verdad de cómo se clasifica el origen de un lead en HubSpot. Las landings, los scripts y el test de contrato leen este archivo. Para agregar un valor: PR sobre este archivo, script que crea la opción en HubSpot y test de contrato en verde.",
   "changelog": [
+    "1.2.0: campaña CL | Search | Leads | Recupera Retadora (id 24438005648, creada el 2026-11-06) con origen_detalle google_search_recupera_retadora; caso de prueba 16; estados de campañas leídos en vivo el 2026-12-01.",
     "1.1.0: la clave de campaña pasa a ser el id de Google Ads ({campaignid}); reglas estructuradas con normalización y casos de prueba; R4 para pago de plataforma desconocida; política first-touch; destinos de anuncio y estado por repo.",
     "1.0.0: primera versión."
   ],
@@ -28,6 +29,7 @@
       "valores": [
         { "value": "google_search_plataforma", "label": "Google Ads | Plataforma" },
         { "value": "google_search_recupera", "label": "Google Ads | Recupera" },
+        { "value": "google_search_recupera_retadora", "label": "Google Ads | Recupera Retadora" },
         { "value": "google_search_opera", "label": "Google Ads | Opera" },
         { "value": "google_pmax_formularios", "label": "Google Ads | PMax Formularios" },
         { "value": "google_sin_utm", "label": "Google Ads | Sin campaña en la URL" },
@@ -46,6 +48,7 @@
     "campanias": [
       { "id": "23588970667", "nombre": "CL | Search | Leads | Plataforma", "origen_detalle": "google_search_plataforma", "estado": "ENABLED" },
       { "id": "23584417865", "nombre": "CL | Search | Leads | Recupera", "origen_detalle": "google_search_recupera", "estado": "ENABLED" },
+      { "id": "24438005648", "nombre": "CL | Search | Leads | Recupera Retadora", "origen_detalle": "google_search_recupera_retadora", "estado": "ENABLED" },
       { "id": "24170007327", "nombre": "CL | Search | Leads | Opera", "origen_detalle": "google_search_opera", "estado": "ENABLED" },
       { "id": "23580674078", "nombre": "Conversion Formularios WEB y GOOGLE", "origen_detalle": "google_pmax_formularios", "estado": "PAUSED" }
     ],
@@ -106,7 +109,8 @@
     { "n": 12, "entrada": { "utm_source": "newsletter", "utm_medium": "email" }, "salida": ["Orgánico", "Orgánico", "organico_directo"] },
     { "n": 13, "entrada": { "utm_source": "google", "utm_medium": "organic" }, "salida": ["Orgánico", "Orgánico", "organico_directo"] },
     { "n": 14, "entrada": {}, "salida": ["Orgánico", "Orgánico", "organico_directo"] },
-    { "n": 15, "entrada": { "utm_source": "google", "utm_medium": "paid_search", "utm_campaign": "23588970667" }, "salida": ["Ads", "Google", "google_search_plataforma"] }
+    { "n": 15, "entrada": { "utm_source": "google", "utm_medium": "paid_search", "utm_campaign": "23588970667" }, "salida": ["Ads", "Google", "google_search_plataforma"] },
+    { "n": 16, "entrada": { "gclid": "x", "utm_campaign": "24438005648" }, "salida": ["Ads", "Google", "google_search_recupera_retadora"] }
   ],
   "politica_contactos_existentes": {
     "first_touch": "Al actualizar un contacto que ya existe, NO se sobrescriben fuente_del_lead, origen ni origen_detalle si ya tienen valor. Un lead sin señales (R5) nunca degrada a un contacto ya clasificado como pagado.",
