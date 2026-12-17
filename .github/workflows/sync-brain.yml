@@ -1,0 +1,111 @@
+# Lleva las notas de producto (docs/producto/) a sena-brain cuando llegan a dev.
+# Viene de la plantilla de getsena/sena-claude (instalar/sync-brain.yml).
+#
+# - El repo es el dueño de esas notas; en el brain son una copia.
+# - Nunca hace merge: deja un PR que aprueba una persona (CODEOWNERS del brain).
+# - Si ya hay un PR de sincronización abierto, suma los cambios ahí.
+#
+# Secret requerido: BRAIN_SYNC_TOKEN (secret de la organización, con acceso
+# solo a getsena/sena-brain: Contents y Pull requests en Read and write).
+name: Sync brain
+
+on:
+  push:
+    branches: [dev]
+    paths:
+      - 'docs/producto/**'
+      - '.github/workflows/sync-brain.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-brain
+  cancel-in-progress: false
+
+env:
+  BRAIN_REPO: getsena/sena-brain
+  # Carpeta del brain donde se copia docs/producto/ de este repo. Solo de este repo.
+  TARGET: 06_Comunicacion/landings/sitios/recupera
+  # Prefijo de la rama en el brain. Distinto por repo, para no mezclar PRs.
+  BRANCH_PREFIX: docs/sync-recupera-landing-
+  # Nombre que se muestra en el PR del brain.
+  SOURCE_NAME: recupera-landing
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          path: workspace
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.BRAIN_REPO }}
+          ref: main
+          path: brain
+          fetch-depth: 0
+          token: ${{ secrets.BRAIN_SYNC_TOKEN }}
+
+      - name: Copiar notas y abrir o actualizar el PR
+        working-directory: brain
+        env:
+          GH_TOKEN: ${{ secrets.BRAIN_SYNC_TOKEN }}
+          RUN_NUMBER: ${{ github.run_number }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git config user.name 'sena-workspace-sync'
+          git config user.email 'sena-workspace-sync@users.noreply.github.com'
+
+          branch=$(gh pr list -R "$BRAIN_REPO" --state open --base main --limit 200 \
+            --json headRefName \
+            --jq "[.[].headRefName | select(startswith(\"$BRANCH_PREFIX\"))][0] // \"\"")
+
+          if [ -n "$branch" ]; then
+            git checkout "$branch"
+            git merge --no-edit origin/main
+            is_new=false
+          else
+            branch="${BRANCH_PREFIX}${RUN_NUMBER}"
+            git checkout -b "$branch"
+            is_new=true
+          fi
+
+          mkdir -p "$TARGET"
+          rsync -a --delete ../workspace/docs/producto/ "$TARGET/"
+          git add -A -- "$TARGET"
+
+          if git diff --cached --quiet; then
+            echo 'El brain ya está al día.'
+          else
+            git commit -m "docs(producto): actualiza las notas desde ${SOURCE_NAME}" \
+              -m "Origen: ${GITHUB_REPOSITORY}@${SOURCE_SHA}"
+          fi
+
+          # Puede haber quedado solo el merge de main: también se sube.
+          if [ "$is_new" = true ] && git diff --quiet origin/main HEAD; then
+            exit 0
+          fi
+          git push origin "$branch"
+
+          if [ "$is_new" = true ]; then
+            cat > ../body.md <<'BODY'
+          ## Qué es esto
+          Cambios del producto que ya están en la rama de desarrollo, explicados sin tecnicismos. Cada nota dice qué hace el módulo, qué no hace, y qué cambió y por qué.
+
+          ## Qué revisar
+          - Que se entienda sin saber de programación.
+          - Que no prometa algo que todavía no está en producción.
+          - Si cambia algo que se le dice a un cliente, actualizar también el catálogo y el guion de ventas.
+
+          ## Para corregir algo
+          Estas notas se copian desde el repo de origen (`docs/producto/`), indicado en el commit. Una corrección hecha solo aquí se pierde en la próxima copia: coméntala en este PR y se corrige en el origen.
+          BODY
+            gh pr create -R "$BRAIN_REPO" --base main --head "$branch" \
+              --title "docs(producto): novedades de ${SOURCE_NAME}" --body-file ../body.md
+          fi

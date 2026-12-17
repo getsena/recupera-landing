@@ -2,13 +2,13 @@
 
 ## Regla de sesión
 
-**Cada sesión nueva (`/init`) arranca en `dev`.** No es sugerencia — es la base
+**Cada sesión nueva (`/sena:empezar`) arranca en `dev`.** No es sugerencia — es la base
 compartida de trabajo del workspace. En multi-repo, **todos** los repos se
 posicionan en `dev` al iniciar.
 
 - Trabajar en `main` requiere confirmación explícita del dev y **no persiste**
   al reiniciar la sesión.
-- Si un repo no tiene `dev`, invocar `/branches` antes de cualquier otra skill.
+- Si un repo no tiene `dev`, avisar al dev antes de cualquier otra cosa.
 
 ## Normalización inicial
 
@@ -19,7 +19,7 @@ Al incorporar un repo nuevo al workspace:
 - `staging` opcional: se pregunta; default es no crearla.
 
 El setup de `workspace-template` lo hace automáticamente al clonar. Para repos
-ya existentes, usar `/branches`.
+ya existentes, hacerlo a mano con el dev.
 
 ## Modelo: 3 branches protegidas (GitFlow-light)
 
@@ -34,7 +34,7 @@ ya existentes, usar `/branches`.
 
 Toda planificación se agrupa bajo un **work-item padre** (issue con label `feature`, `refactor`, `fix` o `chore`). Sus **tasks** son sub-issues vinculados nativamente.
 
-1. Crear el work-item con `/plan`. Ejemplo: `[FEATURE] Sistema de pagos con Stripe (#12)` con tasks `#42`, `#43`, `#44`.
+1. Crear el work-item con `/sena:planificar`. Ejemplo: `[FEATURE] Sistema de pagos con Stripe (#12)` con tasks `#42`, `#43`, `#44`.
 2. Crear branch desde `dev`. **El prefijo refleja el tipo del work-item:**
    ```bash
    git checkout dev && git pull

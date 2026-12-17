@@ -249,8 +249,8 @@ Current branch: '$branch' (protected — never edit directly).
 Tool: $tool_name${paths[0]:+ → ${paths[0]}}
 
 Required flow:
-  1. Confirm a work-item with /plan (creates GitHub issue + sub-issues).
-  2. /apply will create a work-item branch (feature/N-slug, fix/N-slug, ...).
+  1. Confirm a work-item with /sena:planificar (creates GitHub issue + sub-issues).
+  2. /sena:construir will create a work-item branch (feature/N-slug, fix/N-slug, ...).
   3. Edit on the work-item branch.
 
 Bypass for emergencies: set CLAUDE_ALLOW_DIRECT_EDIT=1 (logged to stderr).
@@ -279,7 +279,7 @@ Tool: $tool_name${paths[0]:+ → ${paths[0]}}
 Expected branch prefix (one of): $PREFIXES
 Format: <prefix>/<issue-number>-<slug>   (e.g. feature/42-add-pagination)
 
-If you are mid-planning, finish /plan first so a work-item branch is created.
+If you are mid-planning, finish /sena:planificar first so a work-item branch is created.
 Bypass: CLAUDE_ALLOW_DIRECT_EDIT=1.
 EOF
   exit 2
