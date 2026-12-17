@@ -79,27 +79,23 @@ Todo contexto de proyecto vive en GitHub.
 
 ## Flujo estándar de trabajo
 
+Las skills y los agentes vienen de los plugins `sena` y `sena-web` (repo privado `getsena/sena-claude`). Se instalan solos al abrir el repo con Claude Code: la primera vez hay que ejecutar `/reload-plugins`. Para cambiarlos, PR a `sena-claude`, no copias aquí.
+
 ```
 Desarrollo:
-  /init → /plan → /apply → /test → /build → /review
-
-Deploy:
-  /secure → /deploy
+  /sena:empezar → /sena:planificar → /sena:construir → /sena:revisar → /sena:cerrar
 
 Soporte:
-  /debug    — cuando /apply o /test fallan
-  /audit    — revisión OWASP profunda antes de mergear cambios sensibles
-  /pentest  — barrida completa de seguridad sobre todo el proyecto (periódico)
-  /sync     — cuando hay drift entre código y GitHub
-  /rollback — cuando un deploy rompe producción
-  /design   — cuando hay trabajo de UI/UX
-  /triage   — limpieza periódica de issues
+  /sena:depurar          — cuando algo falla
+  /sena:guardar-contexto — cuando aprendiste algo que debe durar
+  /sena:nota-brain       — cuando cambia lo que se ve en el sitio
 ```
+
+No hace falta escribir los comandos: Claude usa cada skill según el pedido, y delega el diseño, las animaciones y el código a los agentes de `sena-web`.
 
 **Reglas operativas para Claude:**
 
-1. Al arrancar sesión: `/init`
-2. Al cerrar sesión: `/build`
-3. Antes de cada deploy: `/secure` es obligatorio.
-4. Si el plan en GitHub no refleja el código: correr `/sync`.
-5. Aprendizajes que deben persistir: commitear al `CLAUDE.md`.
+1. Este repo es público: issues, commits y PR sin contexto interno.
+2. Antes de un PR: `yarn tsc`, `yarn lint` y `yarn build`.
+3. Si cambia lo que se ve en el sitio, una línea en `docs/producto/cambios.md` (ver su README). Al llegar a `dev` se copia sola a `sena-brain`.
+4. Aprendizajes que deben persistir: commitear al `CLAUDE.md` o a `.claude/rules/`.

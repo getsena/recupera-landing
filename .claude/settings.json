@@ -1,5 +1,30 @@
 {
+  "extraKnownMarketplaces": {
+    "sena": {
+      "source": {
+        "source": "github",
+        "repo": "getsena/sena-claude"
+      },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "sena@sena": true,
+    "sena-web@sena": true
+  },
   "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/sena-claude.py\"",
+            "timeout": 300
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Edit|MultiEdit|Write|NotebookEdit|Bash",

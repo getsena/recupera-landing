@@ -45,9 +45,9 @@ Cualquier endpoint/hook que cambia estado requiere:
 - Tests dejan la DB limpia.
 - No hacer `Model.objects.all().delete()` en tests — usar fixtures scoped.
 
-## Gate de tests por stack (lo que `/apply` ejecuta)
+## Gate de tests por stack (lo que `/sena:construir` ejecuta)
 
-`/apply` corre el gate apropiado según el stack del repo, en modo one-shot, sin watchers, sin browsers headed, sin prompts. La detección y los comandos están en [lib/stack-detect.js](../../lib/stack-detect.js) → `detectTestCapabilities()`.
+`/sena:construir` corre el gate apropiado según el stack del repo, en modo one-shot, sin watchers, sin browsers headed, sin prompts. La detección y los comandos están en [lib/stack-detect.js](../../lib/stack-detect.js) → `detectTestCapabilities()`.
 
 | Stack | Comando del gate |
 |---|---|
@@ -63,7 +63,7 @@ Cualquier endpoint/hook que cambia estado requiere:
 
 ## Frontend web — Playwright como gate único
 
-Decisión del workspace: en frontend web (Next.js, React, Vue, Nuxt) **el gate es Playwright**. No se usan Vitest/Jest unitarios como gate — el dev puede correrlos a mano si quiere, pero `/apply` no los invoca. Razón: Playwright cubre el flujo real del usuario en navegador, lo que importa para apps. Los unitarios siguen siendo útiles pero no bloquean el commit.
+Decisión del workspace: en frontend web (Next.js, React, Vue, Nuxt) **el gate es Playwright**. No se usan Vitest/Jest unitarios como gate — el dev puede correrlos a mano si quiere, pero `/sena:construir` no los invoca. Razón: Playwright cubre el flujo real del usuario en navegador, lo que importa para apps. Los unitarios siguen siendo útiles pero no bloquean el commit.
 
 ### Convenciones obligatorias
 
@@ -76,7 +76,7 @@ Decisión del workspace: en frontend web (Next.js, React, Vue, Nuxt) **el gate e
   }
   ```
 - **Puerto del webServer: `39847`** (rango efímero alto, fuera de los típicos 3000/5173/8080/4200/8000). Configurable con `PLAYWRIGHT_E2E_PORT`.
-- **`webServer` en `playwright.config.ts`** — el runner levanta y baja el server local; `/apply` nunca arranca `npm run dev` aparte:
+- **`webServer` en `playwright.config.ts`** — el runner levanta y baja el server local; `/sena:construir` nunca arranca `npm run dev` aparte:
   ```ts
   import { defineConfig } from '@playwright/test';
   const PORT = Number(process.env.PLAYWRIGHT_E2E_PORT ?? 39847);
@@ -125,7 +125,7 @@ Patrón: **happy path + un caso de error/validación.** Mismo criterio que en ba
 
 ### Frontend sin Playwright
 
-Si el repo es frontend web pero no tiene `@playwright/test` instalado, `/apply` no bloquea — sugiere abrir un work-item `chore` para integrarlo:
+Si el repo es frontend web pero no tiene `@playwright/test` instalado, `/sena:construir` no bloquea — sugiere abrir un work-item `chore` para integrarlo:
 - Instalar `@playwright/test` y correr `playwright install --with-deps`.
 - Crear `playwright.config.ts` con la convención de arriba.
 - Agregar script `"test:e2e"` en `package.json`.
@@ -137,7 +137,7 @@ Si el repo es frontend web pero no tiene `@playwright/test` instalado, `/apply` 
 - **Flutter:** `flutter test --reporter compact`. Tests viven en `test/` (convención del stack). Widget tests + integration tests si aplica.
 - **React Native:** `<pkg-mgr> test -- --ci --reporters=default` (jest del propio RN). Tests en `__tests__/` o `*.test.tsx` co-localizados.
 
-Detox y Maestro son opciones para E2E móvil, pero **no son gate por defecto** — si el equipo los adopta, el work-item de integración los incluye y `/apply` los suma como gate adicional.
+Detox y Maestro son opciones para E2E móvil, pero **no son gate por defecto** — si el equipo los adopta, el work-item de integración los incluye y `/sena:construir` los suma como gate adicional.
 
 ## Backend — comando nativo del stack
 
