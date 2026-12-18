@@ -4,6 +4,12 @@
 Copia este archivo en `.claude/hooks/sena-claude.py` de cada repo. Lo corre el
 hook SessionStart del repo. Lee `enabledPlugins` y `extraKnownMarketplaces` de
 `.claude/settings.json`; nunca bloquea el inicio de la sesión.
+
+Además deja el plugin `sena` instalado con alcance local (en
+`.claude/settings.local.json`, que git no versiona): así las reglas comunes, el
+aviso del Brain y la actualización automática siguen activos en este repo en
+cualquier rama, aunque esa rama no tenga esta configuración, y nunca aparecen en
+proyectos que no son de Sena.
 """
 
 import json
@@ -33,11 +39,18 @@ def main() -> None:
     if not wanted:
         return
 
+    listed = json.loads(claude("list", "--json"))
     installed = {
-        p["id"] for p in json.loads(claude("list", "--json"))
+        p["id"] for p in listed
         if p.get("scope") == "user" or Path(p.get("projectPath", "/")).resolve() == PROJECT
     }
-    missing = [name for name in wanted if name not in installed]
+    missing = [(name, "project") for name in wanted if name not in installed]
+    base = f"sena@{MARKETPLACE}"
+    if not any(
+        p["id"] == base and p.get("scope") == "local"
+        and Path(p.get("projectPath", "/")).resolve() == PROJECT for p in listed
+    ):
+        missing.append((base, "local"))
     if not missing:
         return
 
@@ -47,10 +60,10 @@ def main() -> None:
         claude("marketplace", "add", source.get("repo") or source["path"], "--scope", "project")
 
     done = []
-    for name in missing:
+    for name, scope in missing:
         try:
-            claude("install", name, "--scope", "project")
-            done.append(name)
+            claude("install", name, "--scope", scope)
+            done.append(name if scope == "project" else f"{name} (local)")
         except subprocess.SubprocessError:
             print(f"Sena: no se pudo instalar {name}. Revisa el acceso a getsena/sena-claude.")
     if done:
