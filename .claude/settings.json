@@ -10,7 +10,11 @@
   },
   "enabledPlugins": {
     "sena@sena": true,
-    "sena-web@sena": true
+    "sena-web@sena": true,
+    "impeccable@impeccable": false,
+    "ui-ux-pro-max@ui-ux-pro-max-skill": false,
+    "frontend-design@claude-plugins-official": false,
+    "superpowers@claude-plugins-official": false
   },
   "hooks": {
     "SessionStart": [

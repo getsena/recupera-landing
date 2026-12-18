@@ -47,3 +47,6 @@ next-env.d.ts
 playwright-report/
 test-results/
 .playwright-cache/
+
+# Claude Code: configuración local de cada persona (plugins instalados, permisos)
+.claude/settings.local.json

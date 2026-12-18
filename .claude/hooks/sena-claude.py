@@ -4,6 +4,12 @@
 Copia este archivo en `.claude/hooks/sena-claude.py` de cada repo. Lo corre el
 hook SessionStart del repo. Lee `enabledPlugins` y `extraKnownMarketplaces` de
 `.claude/settings.json`; nunca bloquea el inicio de la sesión.
+
+Instala todo con alcance local: Claude Code lo anota en
+`.claude/settings.local.json`, que git no versiona. Así no reescribe el
+`.claude/settings.json` del repo (que solo declara qué plugins usa), los plugins
+siguen activos en cualquier rama aunque esa rama no tenga esta configuración, y
+nunca aparecen en proyectos que no son de Sena.
 """
 
 import json
@@ -25,7 +31,18 @@ def claude(*args: str, timeout: int = 240) -> str:
 
 
 def main() -> None:
-    settings = json.loads((PROJECT / ".claude" / "settings.json").read_text())
+    path = PROJECT / ".claude" / "settings.json"
+    original = path.read_bytes()
+    try:
+        install(json.loads(original))
+    finally:
+        # Claude Code reescribe el settings.json versionado al instalar (reordena
+        # claves, agrega dependencias). Se deja tal como estaba en el repo.
+        if path.read_bytes() != original:
+            path.write_bytes(original)
+
+
+def install(settings: dict) -> None:
     wanted = [
         name for name, on in settings.get("enabledPlugins", {}).items()
         if on and name.endswith(f"@{MARKETPLACE}")
@@ -33,8 +50,9 @@ def main() -> None:
     if not wanted:
         return
 
+    listed = json.loads(claude("list", "--json"))
     installed = {
-        p["id"] for p in json.loads(claude("list", "--json"))
+        p["id"] for p in listed
         if p.get("scope") == "user" or Path(p.get("projectPath", "/")).resolve() == PROJECT
     }
     missing = [name for name in wanted if name not in installed]
@@ -44,12 +62,12 @@ def main() -> None:
     known = {m.get("name") for m in json.loads(claude("marketplace", "list", "--json"))}
     if MARKETPLACE not in known:
         source = settings["extraKnownMarketplaces"][MARKETPLACE]["source"]
-        claude("marketplace", "add", source.get("repo") or source["path"], "--scope", "project")
+        claude("marketplace", "add", source.get("repo") or source["path"], "--scope", "local")
 
     done = []
     for name in missing:
         try:
-            claude("install", name, "--scope", "project")
+            claude("install", name, "--scope", "local")
             done.append(name)
         except subprocess.SubprocessError:
             print(f"Sena: no se pudo instalar {name}. Revisa el acceso a getsena/sena-claude.")
